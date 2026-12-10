@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Subscription · Retail ERP{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Subscription</h1>
+        <p>Annual plans are charged per active user seat.</p>
+    </div>
+</div>
+
+<section class="card" style="margin-bottom: 20px;">
+    <h2>Current plan</h2>
+    <p>
+        <strong>{{ subscription.get_tier_display }}</strong>
+        · {{ subscription.get_status_display }}
+        · {{ subscription.seats }} seat{{ subscription.seats|pluralize }}
+    </p>
+    {% if subscription.current_period_end %}
+    <p>Paid through {{ subscription.current_period_end|date:"N j, Y" }}.</p>
+    {% endif %}
+    {% if readonly %}
+    <p role="status">This subscription is past its grace period. Your business data is read-only until payment is restored.</p>
+    {% elif subscription.in_grace_period %}
+    <p role="status">Your subscription is in its 7-day grace period. Renew now to avoid read-only access.</p>
+    {% elif not subscription.current_period_end %}
+    <p>Choose a plan to activate the business account.</p>
+    {% endif %}
+</section>
+
+<div class="metric-grid">
+    {% for plan in plans %}
+    <section class="card">
+        <h2>{{ plan.name }}</h2>
+        <p><strong>₦{{ plan.monthly_price_ngn }}</strong> per user / month</p>
+        <p>₦{{ plan.annual_price_ngn }} per user, billed yearly.</p>
+        <ul>
+            {% for feature in plan.feature_labels %}
+            <li>{{ feature }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</div>
+
+{% if billing_configured %}
+<section class="card" style="margin-top: 20px;">
+    <h2>Start or renew a subscription</h2>
+    {% if current_paid_period %}
+    <p>Your current annual plan renews automatically through Paystack.</p>
+    {% else %}
+    <form method="post" action="{% url 'billing:checkout' %}" class="form-grid">
+        {% csrf_token %}
+        <label>
+            Plan
+            <select name="tier" class="form-control" required>
+                <option value="standard">Standard — ₦8,000/user/month</option>
+                <option value="premium">Premium — ₦10,000/user/month</option>
+                <option value="ultimate">Ultimate — ₦12,000/user/month</option>
+            </select>
+        </label>
+        <label>
+            Number of user seats
+            <input type="number" name="seats" min="{{ member_count }}" max="100" value="{{ member_count }}" required>
+        </label>
+        <label>
+            Billing email
+            <input type="email" name="email" value="{{ subscription.billing_email|default:user.email }}" required>
+        </label>
+        <div class="form-actions">
+            <button type="submit">Continue to secure Paystack checkout</button>
+        </div>
+    </form>
+    {% endif %}
+</section>
+{% else %}
+<section class="card" style="margin-top: 20px;">
+    <h2>Billing setup pending</h2>
+    <p>Paystack has not been configured for this deployment. The owner must set PAYSTACK_SECRET_KEY in the server environment.</p>
+</section>
+{% endif %}
+{% endblock %}

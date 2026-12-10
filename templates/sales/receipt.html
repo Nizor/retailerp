@@ -1,10 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Receipt</h1>
-<p>Transaction #{{ transaction.id }}</p>
-<p>Date: {{ transaction.created_at|date:"Y-m-d H:i" }}</p>
-<p>Cashier: {{ transaction.user.username }}</p>
-<p>Customer: {{ transaction.customer.name|default:"Walk-in" }}</p>
+<div class="page-header receipt">
+    <div><h1>Sale receipt</h1><p>Transaction #{{ transaction.id }}</p></div>
+    <a class="button button-secondary" href="{% url 'sales:pos' %}">New sale</a>
+</div>
+<section class="card receipt">
+<div class="receipt-summary">
+    <div><span class="text-muted">Date</span><br><strong>{{ transaction.created_at|date:"Y-m-d H:i" }}</strong></div>
+    <div><span class="text-muted">Cashier</span><br><strong>{{ transaction.user.username }}</strong></div>
+    <div><span class="text-muted">Customer</span><br><strong>{{ transaction.customer.name|default:"Walk-in" }}</strong></div>
+    <div><span class="text-muted">Payment</span><br><strong>{{ transaction.get_payment_method_display|default:transaction.payment_method|title }}</strong></div>
+</div>
+<div class="table-card">
 <table>
     <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
     <tbody>
@@ -18,6 +25,7 @@
         {% endfor %}
     </tbody>
 </table>
-<p><strong>Grand Total: {{ transaction.total }}</strong></p>
-<a href="{% url 'sales:pos' %}">New Sale</a>
+</div>
+<div class="receipt-total"><span class="text-muted">Grand total</span><br><strong>&#8358;{{ transaction.total|floatformat:2 }}</strong></div>
+</section>
 {% endblock %}

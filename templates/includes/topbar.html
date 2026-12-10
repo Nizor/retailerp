@@ -1,6 +1,7 @@
 <div class="topbar">
-    <div class="user-info">
-        Welcome, {{ user.username }} ({{ user.profile.role }})
+    <div class="topbar-context">
+        <strong>{{ user.username }}</strong>
+        {% if user.profile.role %}&nbsp;·&nbsp; {{ user.profile.role|title }}{% endif %}
     </div>
     <div class="logout">
         <form method="post" action="{% url 'users:logout' %}">

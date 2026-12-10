@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Purchase Orders</h1>
-<a href="{% url 'purchases:create' %}">New Purchase Order</a>
-
+<div class="page-header">
+    <div><h1>Purchase orders</h1><p>Create, receive and track supplier purchases</p></div>
+    <a class="button" href="{% url 'purchases:create' %}">+ New purchase order</a>
+</div>
+<div class="table-card">
 <table>
     <thead>
         <tr>
@@ -22,7 +24,6 @@
             <td>{{ order.id }}</td>
             <td>{{ order.supplier.name }}</td>
             <td>{{ order.order_date }}</td>
-            <td>{{ order.items.count }}</td>
             <td>{{ order.expected_date|default:"—" }}</td>
             <td>{{ order.total }}</td>
             <td>
@@ -40,8 +41,9 @@
             </td>
         </tr>
         {% empty %}
-        <tr><td colspan="7">No purchase orders yet.</td></tr>
+        <tr><td colspan="7" class="empty-state">No purchase orders yet.</td></tr>
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% endblock %}

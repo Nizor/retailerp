@@ -1,22 +1,35 @@
 <div class="sidebar">
-    <div class="logo">Retail ERP</div>
-    <nav>
-        <a href="{% url 'dashboard' %}">Dashboard</a>
+    <div class="sidebar-brand">
+        <span class="sidebar-brand-mark">R</span>
+        <span>Retail ERP</span>
+        <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    </div>
+    <nav id="sidebarNav">
+        <a href="{% url 'dashboard' %}"{% if request.path == '/' %} class="active"{% endif %}>Dashboard</a>
         <div class="nav-group">
-            <div class="nav-group-header" id="productSetupToggle">
-                <span class="arrow">▶</span> <span>Product Setup</span>
-            </div>
+            <button class="nav-group-header" id="productSetupToggle" type="button" aria-expanded="false" aria-controls="productSetupItems">
+                <span class="nav-group-label">Product setup</span>
+                <span class="chevron" aria-hidden="true"></span>
+            </button>
             <div class="nav-group-items" id="productSetupItems" style="display: none;">
-                <a href="{% url 'inventory:product_list' %}">Products</a>
-                <a href="{% url 'purchases:list' %}">Purchases</a>
-                <a href="{% url 'inventory:stock_analytics' %}">Stocks</a>
+                <a href="{% url 'inventory:product_list' %}"{% if '/inventory/products/' in request.path %} class="active"{% endif %}><span>Products</span></a>
+                <a href="{% url 'purchases:list' %}"{% if '/purchases/' in request.path %} class="active"{% endif %}><span>Purchases</span></a>
+                <a href="{% url 'inventory:stock_analytics' %}"{% if '/inventory/stocks/' in request.path %} class="active"{% endif %}><span>Stocks</span></a>
             </div>
         </div>
-        <a href="{% url 'sales:pos' %}">POS</a>
-        <a href="{% url 'customers:list' %}">Customers</a>
-        <a href="{% url 'suppliers:list' %}">Suppliers</a>
-        <a href="{% url 'expenses:list' %}">Expenses</a>
-        <a href="{% url 'accounting:ledger' %}">Accounting</a>
-        <a href="{% url 'reports:index' %}">Reports</a>
+        <a href="{% url 'sales:pos' %}"{% if '/sales/' in request.path %} class="active"{% endif %}>POS</a>
+        <a href="{% url 'customers:list' %}"{% if '/customers/' in request.path %} class="active"{% endif %}>Customers</a>
+        <a href="{% url 'suppliers:list' %}"{% if '/suppliers/' in request.path %} class="active"{% endif %}>Suppliers</a>
+        {% if user.profile.organization.subscription.tier == 'premium' or user.profile.organization.subscription.tier == 'ultimate' %}
+        <a href="{% url 'expenses:list' %}"{% if '/expenses/' in request.path %} class="active"{% endif %}>Expenses</a>
+        <a href="{% url 'accounting:ledger' %}"{% if '/accounting/' in request.path %} class="active"{% endif %}>Accounting</a>
+        {% endif %}
+        {% if user.profile.organization.subscription.tier == 'ultimate' %}
+        <a href="{% url 'reports:index' %}"{% if '/reports/' in request.path %} class="active"{% endif %}>Reports</a>
+        {% endif %}
+        {% if user.profile.role == 'owner' or user.profile.role == 'admin' %}
+        <a href="{% url 'billing:overview' %}"{% if '/billing/' in request.path %} class="active"{% endif %}>Subscription</a>
+        <a href="{% url 'users:team' %}"{% if '/users/team/' in request.path %} class="active"{% endif %}>Team</a>
+        {% endif %}
     </nav>
 </div>

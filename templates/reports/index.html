@@ -1,5 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Reports</h1>
-<p>Available reports coming soon.</p>
+<div class="page-header">
+    <div><h1>Reports</h1><p>Operational reports and summaries</p></div>
+</div>
+<div class="dashboard-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+    <a class="card" href="{% url 'reports:daily_sales' %}" style="text-decoration:none;">
+        <h2>Daily sales</h2>
+        <p class="text-muted">Review today’s completed transactions.</p>
+    </a>
+    <a class="card" href="{% url 'inventory:stock_analytics' %}" style="text-decoration:none;">
+        <h2>Stock analytics</h2>
+        <p class="text-muted">Monitor inventory value and low stock alerts.</p>
+    </a>
+</div>
 {% endblock %}

@@ -5,39 +5,61 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Retail ERP{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
 </head>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const toggleBtn = document.getElementById('productSetupToggle');
-        const itemsDiv = document.getElementById('productSetupItems');
-        const arrow = toggleBtn.querySelector('.arrow');
-
-        if (toggleBtn && itemsDiv) {
-            toggleBtn.addEventListener('click', function() {
-                const isVisible = itemsDiv.style.display !== 'none';
-                if (isVisible) {
-                    itemsDiv.style.display = 'none';
-                    arrow.textContent = '▶';
-                } else {
-                    itemsDiv.style.display = 'block';
-                    arrow.textContent = '▼';
-                }
-            });
-        }
-    });
-</script>
-
 <body>
+    {% if user.is_authenticated %}
     <div class="app">
         {% include "includes/sidebar.html" %}
         <div class="main">
             {% include "includes/topbar.html" %}
             <div class="content">
+                {% if messages %}
+                <div class="messages" role="status" aria-live="polite">
+                    {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
                 {% block content %}{% endblock %}
             </div>
         </div>
     </div>
+    {% else %}
+    <main class="auth-shell">
+        {% block auth_content %}{% endblock %}
+    </main>
+    {% endif %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarNav = document.getElementById('sidebarNav');
+            if (sidebarToggle && sidebarNav) {
+                sidebarToggle.addEventListener('click', function() {
+                    const isOpen = sidebarNav.classList.toggle('open');
+                    sidebarToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+            }
+
+            const toggleBtn = document.getElementById('productSetupToggle');
+            const itemsDiv = document.getElementById('productSetupItems');
+
+            if (toggleBtn && itemsDiv) {
+                const chevron = toggleBtn.querySelector('.chevron');
+                const hasActiveItem = itemsDiv.querySelector('a.active') !== null;
+                if (hasActiveItem) {
+                    itemsDiv.style.display = 'block';
+                    toggleBtn.setAttribute('aria-expanded', 'true');
+                    toggleBtn.classList.add('open');
+                }
+                toggleBtn.addEventListener('click', function() {
+                    const isVisible = itemsDiv.style.display !== 'none';
+                    itemsDiv.style.display = isVisible ? 'none' : 'block';
+                    toggleBtn.setAttribute('aria-expanded', isVisible ? 'false' : 'true');
+                    toggleBtn.classList.toggle('open', !isVisible);
+                });
+            }
+        });
+    </script>
 </body>
 </html>

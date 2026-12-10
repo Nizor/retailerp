@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Daily Sales Report - {{ date }}</h1>
-<p><strong>Total Sales: {{ daily_total }}</strong></p>
+<div class="page-header">
+    <div><h1>Daily sales</h1><p>{{ date|date:"F j, Y" }}</p></div>
+    <div class="metric-value" style="font-size:20px;">&#8358;{{ daily_total|floatformat:2 }}</div>
+</div>
+<div class="table-card">
 <table>
     <thead>
         <tr><th>Time</th><th>Cashier</th><th>Customer</th><th>Items</th><th>Total</th></tr>
@@ -20,5 +23,6 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 <div class="pagination">...</div>
 {% endblock %}

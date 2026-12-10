@@ -1,15 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Stock Analytics</h1>
-
-<div style="display: flex; gap: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap;">
-    <div class="card" style="flex:1;">
-        <h3>Total Inventory Value (cost)</h3>
-        <p style="font-size: 1.8rem;">&#8358;{{ total_stock_value|floatformat:2 }}</p>
+<div class="page-header">
+    <div><h1>Stock analytics</h1><p>Inventory value and stock health</p></div>
+</div>
+<div class="metric-grid" style="margin-bottom:16px;">
+    <div class="card metric-card">
+        <div class="metric-label">Inventory value at cost</div>
+        <div class="metric-value">&#8358;{{ total_stock_value|floatformat:2 }}</div>
     </div>
 </div>
 
 <h2>Low Stock Alert</h2>
+<div class="table-card" style="margin-bottom:20px;">
 <table>
     <thead><tr><th>Product</th><th>Current Stock</th><th>Reorder Level</th><th>Category</th></tr></thead>
     <tbody>
@@ -25,8 +27,10 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 
 <h2>Stock by Category</h2>
+<div class="table-card" style="margin-bottom:20px;">
 <table>
     <thead><tr><th>Category</th><th>Total Units</th></tr></thead>
     <tbody>
@@ -37,8 +41,10 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 
 <h2>Top 5 Most Stocked Items</h2>
+<div class="table-card">
 <table>
     <thead><tr><th>Product</th><th>Stock</th><th>Price</th></tr></thead>
     <tbody>
@@ -49,4 +55,5 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% endblock %}

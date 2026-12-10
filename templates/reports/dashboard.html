@@ -1,47 +1,134 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard{% endblock %}
+{% block title %}{% if user.is_authenticated %}Dashboard{% else %}Retail ERP{% endif %}{% endblock %}
+
+{% block auth_content %}
+<div class="landing-card">
+    <header class="landing-hero">
+        <p class="landing-eyebrow">Retail operations, in one place</p>
+        <h1>Run your retail business with more clarity.</h1>
+        <p class="landing-lead">
+            Retail ERP brings the everyday work of your business together, from
+            sales and stock to purchasing, expenses, and reports.
+        </p>
+        <div class="landing-actions">
+            <a class="button" href="{% url 'users:login' %}">Sign in</a>
+            <a class="button button-secondary" href="#about">About the product</a>
+            <a class="button button-secondary" href="{% url 'users:register' %}">Create account</a>
+            <a class="button button-secondary" href="#plans">View plans</a>
+        </div>
+    </header>
+
+    <section class="landing-about" id="about" aria-labelledby="about-heading">
+        <p class="landing-eyebrow">About Retail ERP</p>
+        <h2 id="about-heading">A connected view of your day-to-day operations</h2>
+        <p class="landing-description">
+            Keep the essential parts of your retail workflow in one workspace.
+            Track transactions, manage products and suppliers, record expenses,
+            and review operational reports.
+        </p>
+        <div class="landing-features">
+            <article class="landing-feature">
+                <h3>Sales and customers</h3>
+                <p>Record sales and keep customer activity organized.</p>
+            </article>
+            <article class="landing-feature">
+                <h3>Inventory and purchasing</h3>
+                <p>Manage products, monitor stock, and track purchases.</p>
+            </article>
+            <article class="landing-feature">
+                <h3>Expenses and reporting</h3>
+                <p>Keep expenses visible and review your business activity.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="landing-about" id="plans" aria-labelledby="plans-heading">
+        <p class="landing-eyebrow">Simple annual pricing</p>
+        <h2 id="plans-heading">Choose a plan for each team member</h2>
+        <div class="landing-features">
+            {% for plan in plan_options %}
+            <article class="landing-feature">
+                <h3>{{ plan.name }}</h3>
+                <p><strong>₦{{ plan.monthly_price_ngn }} per user / month</strong></p>
+                <p>₦{{ plan.annual_price_ngn }} per user, billed annually.</p>
+                <p>
+                    {% if plan.key == "standard" %}
+                    Sales, inventory, purchasing, customers, and suppliers.
+                    {% elif plan.key == "premium" %}
+                    Standard features plus expenses and accounting.
+                    {% else %}
+                    All features, including reports and analytics.
+                    {% endif %}
+                </p>
+                <a class="button button-small" href="{% url 'users:register' %}">Get started</a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
 
 {% block content %}
-<h1>Dashboard</h1>
-
-<div style="display: flex; gap: 2rem; margin-bottom: 2rem;">
-    <div style="border: 1px solid #ddd; padding: 1rem; flex:1">
-        <h3>Today's Sales</h3>
-        <p>Total: {{ daily_sales_total }}</p>
-        <p>Transactions: {{ daily_sales_count }}</p>
+<div class="page-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Today’s operating overview</p>
     </div>
-    <div style="border: 1px solid #ddd; padding: 1rem; flex:1">
-        <h3>Low Stock Alerts</h3>
+</div>
+
+<div class="metric-grid">
+    <div class="card metric-card">
+        <div class="metric-label">Today’s sales</div>
+        <div class="metric-value">&#8358;{{ daily_sales_total|floatformat:2 }}</div>
+        <div class="metric-meta">{{ daily_sales_count }} completed transaction{{ daily_sales_count|pluralize }}</div>
+    </div>
+    {% if has_expenses %}
+    <div class="card metric-card">
+        <div class="metric-label">Monthly expenses</div>
+        <div class="metric-value">&#8358;{{ monthly_expenses_total|floatformat:2 }}</div>
+        <div class="metric-meta">{{ daily_expenses_count }} expense record{{ daily_expenses_count|pluralize }} today</div>
+    </div>
+    {% endif %}
+    <div class="card metric-card">
+        <div class="metric-label">Low-stock products</div>
+        <div class="metric-value">{{ low_stock|length }}</div>
+        <div class="metric-meta">At or below reorder level</div>
+    </div>
+</div>
+
+<div class="dashboard-grid" style="margin-top:16px; grid-template-columns:1.4fr 1fr;">
+    <section class="table-card">
+        <table>
+            <thead><tr><th>Top selling product</th><th>Quantity sold</th></tr></thead>
+            <tbody>
+                {% for item in top_products %}
+                <tr><td>{{ item.product__name }}</td><td>{{ item.total_qty }}</td></tr>
+                {% empty %}
+                <tr><td colspan="2" class="empty-state">No sales yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <section class="card">
+        <h2>Low-stock alerts</h2>
         {% if low_stock %}
-        <ul>
-            {% for product in low_stock %}
-            <li>{{ product.name }}: {{ product.stock }} (Reorder at {{ product.reorder_level }})</li>
-            {% endfor %}
-        </ul>
+        <table>
+            <tbody>
+                {% for product in low_stock %}
+                <tr>
+                    <td>
+                        <strong>{{ product.name }}</strong><br>
+                        <span class="text-muted">{{ product.stock }} left · reorder at {{ product.reorder_level }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
         {% else %}
-        <p>All stock levels are okay.</p>
+        <p class="text-muted">All stock levels are healthy.</p>
         {% endif %}
-    </div>
-</div>
-
-<div>
-    <h2>Top Selling Products</h2>
-    <table>
-        <thead><tr><th>Product</th><th>Quantity Sold</th></tr></thead>
-        <tbody>
-            {% for item in top_products %}
-            <tr><td>{{ item.product__name }}</td><td>{{ item.total_qty }}</td></tr>
-            {% empty %}
-            <tr><td colspan="2">No sales yet.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-
-<div style="border:1px solid #ddd; padding:1rem; flex:1">
-    <h3>Expenses (This Month)</h3>
-    <p>Total: {{ expenses_this_month }}</p>
+    </section>
 </div>
 
 {% endblock %}

@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 
-{% block content %}
-<div style="max-width: 400px; margin: 2rem auto;">
-    <h2>Register</h2>
-    <form method="post">
+{% block auth_content %}
+<section class="auth-card">
+    <h1>Retail ERP</h1>
+    <h2>Create your business account</h2>
+    <form method="post" class="form-plain">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Register</button>
+        <button type="submit">Create business account</button>
     </form>
-    <p>Already have an account? <a href="{% url 'users:login' %}">Login</a></p>
-</div>
+    <p class="auth-footer">Already have an account? <a href="{% url 'users:login' %}">Sign in</a></p>
+</section>
 {% endblock %}

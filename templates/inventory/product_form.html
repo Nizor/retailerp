@@ -4,7 +4,8 @@
 
 <h1>{% if form.instance.pk %}Edit Product{% else %}Add New Product{% endif %}</h1>
 
-<form method="post" id="product-form">
+<div class="form-card">
+<form method="post" id="product-form" class="form-plain">
     {% csrf_token %}
 
     <!-- Basic Information -->
@@ -89,6 +90,7 @@
     <button type="submit">Save Product</button>
     <a href="{% url 'inventory:product_list' %}">Cancel</a>
 </form>
+ </div>
 
 <script>
     (function() {

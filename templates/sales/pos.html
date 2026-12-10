@@ -3,11 +3,16 @@
 {% block title %}Point of Sale{% endblock %}
 
 {% block content %}
-<h1>Point of Sale</h1>
+<div class="page-header">
+    <div>
+        <h1>Point of Sale</h1>
+        <p>Select products and complete a sale</p>
+    </div>
+</div>
 
-<div style="display: flex; gap: 2rem;">
-    <div style="flex: 2;">
-        <h2>Products</h2>
+<div class="pos-layout">
+    <section class="table-card">
+        <h2 style="padding:16px 16px 0;">Products</h2>
         <table>
             <thead>
                 <tr><th>Name</th><th>Price</th><th>Stock</th><th>Action</th></tr>
@@ -15,104 +20,122 @@
             <tbody>
                 {% for product in products %}
                 <tr>
-                    <td>{{ product.name }}</td>
-                    <td>{{ product.price }}</td>
-                    <td>{{ product.stock }}</td>
+                    <td><strong>{{ product.name }}</strong></td>
+                    <td>&#8358;{{ product.price|floatformat:2 }}</td>
                     <td>
-                        <form method="post" style="display: inline;">
+                        {{ product.stock }}
+                        {% if product.stock <= 0 %}<span class="badge badge-danger">Out of stock</span>{% endif %}
+                    </td>
+                    <td>
+                        <form method="post" class="form-plain">
                             {% csrf_token %}
                             <input type="hidden" name="product_id" value="{{ product.id }}">
                             <input type="hidden" name="quantity" value="1">
-                            <button type="submit" name="action" value="add">Add</button>
+                            <button type="submit" name="action" value="add" class="button-small" {% if product.stock <= 0 %}disabled{% endif %}>Add</button>
                         </form>
                     </td>
                 </tr>
+                {% empty %}
+                <tr><td colspan="4" class="empty-state">No active products are available.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
-    </div>
+    </section>
 
-
-    <div style="margin-bottom: 1rem;">
-        <label>Customer: </label>
-        <select id="customer-select" name="customer_id">
-            <option value="">Walk-in Customer</option>
-            {% for cust in customers %}
-            <option value="{{ cust.id }}">{{ cust.name }}</option>
-            {% endfor %}
-        </select>
-        <button id="quick-customer-btn" type="button">+ New Customer</button>
-    </div>
-
-    <div id="quick-customer-modal" style="display:none; border:1px solid #ccc; padding:1rem; margin:1rem 0;">
-        <h3>New Customer</h3>
-        {% include "customers/_customer_form.html" %}
-        <button id="close-modal">Cancel</button>
-    </div>
-
-
-    <div style="flex: 1;">
+    <aside class="card pos-cart">
         <h2>Cart</h2>
-        {% if cart_items %}
-        <table>
-            <thead><tr><th>Product</th><th>Qty</th><th>Total</th><th></th></tr></thead>
-            <tbody>
-                {% for item in cart_items %}
-                <tr>
-                    <td>{{ item.product.name }}</td>
-                    <td>{{ item.quantity }}</td>
-                    <td>{{ item.total }}</td>
-                    <td>
-                        <form method="post" style="display: inline;">
-                            {% csrf_token %}
-                            <input type="hidden" name="product_id" value="{{ item.product.id }}">
-                            <button type="submit" name="action" value="remove">X</button>
-                        </form>
-                    </td>
-                </tr>
+        <div class="field">
+            <label for="customer-select">Customer</label>
+            <select id="customer-select" name="customer_id">
+                <option value="">Walk-in customer</option>
+                {% for customer in customers %}
+                <option value="{{ customer.id }}">{{ customer.name }}</option>
                 {% endfor %}
-            </tbody>
-        </table>
-        <p><strong>Total: {{ total }}</strong></p>
-        <form method="post">
+            </select>
+        </div>
+        <button id="quick-customer-btn" type="button" class="button-secondary button-small" style="width:100%; margin-bottom:16px;">
+            + Add quick customer
+        </button>
+
+        <div id="quick-customer-modal" class="card" style="display:none; margin-bottom:16px;">
+            <h3>New customer</h3>
+            {% include "customers/_customer_form.html" %}
+            <button id="close-modal" type="button" class="button-secondary button-small" style="width:100%; margin-top:8px;">Cancel</button>
+        </div>
+
+        {% if cart_items %}
+        <div class="table-card" style="margin-bottom:16px;">
+            <table>
+                <thead><tr><th>Product</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>&#8358;{{ item.total|floatformat:2 }}</td>
+                        <td>
+                            <form method="post" class="form-plain">
+                                {% csrf_token %}
+                                <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                                <button type="submit" name="action" value="remove" class="button-danger button-small" aria-label="Remove {{ item.product.name }}">×</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="receipt-total" style="margin-bottom:16px;">
+            <span class="text-muted">Total</span><br>
+            <strong>&#8358;{{ total|floatformat:2 }}</strong>
+        </div>
+        <form method="post" class="form-plain">
             {% csrf_token %}
-            <button type="submit" name="action" value="checkout">Checkout</button>
+            <input type="hidden" name="customer_id" id="checkout-customer-id">
+            <button type="submit" name="action" value="checkout" style="width:100%; min-height:44px;">Complete checkout</button>
         </form>
         {% else %}
-        <p>Cart is empty.</p>
+        <div class="empty-state" style="border:1px dashed var(--color-border); border-radius:8px;">Your cart is empty.</div>
         {% endif %}
-    </div>
+    </aside>
 </div>
 
 <script>
-    document.getElementById('quick-customer-btn').onclick = function() {
-        document.getElementById('quick-customer-modal').style.display = 'block';
+    const customerSelect = document.getElementById("customer-select");
+    const checkoutCustomerId = document.getElementById("checkout-customer-id");
+    if (customerSelect && checkoutCustomerId) {
+        const syncCheckoutCustomer = () => checkoutCustomerId.value = customerSelect.value;
+        customerSelect.addEventListener("change", syncCheckoutCustomer);
+        syncCheckoutCustomer();
+    }
+
+    document.getElementById("quick-customer-btn").onclick = () => {
+        document.getElementById("quick-customer-modal").style.display = "block";
     };
-    document.getElementById('close-modal').onclick = function() {
-        document.getElementById('quick-customer-modal').style.display = 'none';
+    document.getElementById("close-modal").onclick = () => {
+        document.getElementById("quick-customer-modal").style.display = "none";
     };
-    document.getElementById('quick-customer-form').onsubmit = async function(e) {
-        e.preventDefault();
-        const form = e.target;
+    document.getElementById("quick-customer-form").onsubmit = async (event) => {
+        event.preventDefault();
+        const form = event.target;
         const response = await fetch(form.action, {
-            method: 'POST',
+            method: "POST",
             body: new FormData(form),
-            headers: {'X-Requested-With': 'XMLHttpRequest'}
+            headers: {"X-Requested-With": "XMLHttpRequest"}
         });
         const data = await response.json();
         if (data.id) {
-            const select = document.getElementById('customer-select');
-            const option = document.createElement('option');
+            const option = document.createElement("option");
             option.value = data.id;
             option.text = data.name;
-            select.appendChild(option);
-            select.value = data.id;
-            document.getElementById('quick-customer-modal').style.display = 'none';
+            customerSelect.appendChild(option);
+            customerSelect.value = data.id;
+            if (checkoutCustomerId) checkoutCustomerId.value = data.id;
+            document.getElementById("quick-customer-modal").style.display = "none";
             form.reset();
         } else {
-            alert('Error: ' + JSON.stringify(data.errors));
+            alert("Unable to add customer: " + JSON.stringify(data.errors));
         }
     };
 </script>
-
 {% endblock %}

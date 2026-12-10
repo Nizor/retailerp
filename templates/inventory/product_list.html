@@ -3,10 +3,14 @@
 {% block title %}Products{% endblock %}
 
 {% block content %}
-<h1>Products</h1>
-<div style="margin-bottom: 1rem;">
-    <a href="{% url 'inventory:product_add' %}">+ Add New Product</a>
+<div class="page-header">
+    <div>
+        <h1>Products</h1>
+        <p>Manage your inventory catalog and stock levels</p>
+    </div>
+    <a class="button" href="{% url 'inventory:product_add' %}">+ Add product</a>
 </div>
+<div class="table-card">
 <table>
     <thead>
         <tr>
@@ -34,10 +38,11 @@
             <td><a href="{% url 'inventory:product_edit' product.id %}">Edit</a></td>
         </tr>
         {% empty %}
-        <tr><td colspan="5">No products found.</td></tr>
+        <tr><td colspan="6" class="empty-state">No products found.</td></tr>
         {% endfor %}
     </tbody>
 </table>
+</div>
 
 <div class="pagination">
     <span class="step-links">

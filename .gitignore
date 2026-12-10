@@ -16,6 +16,7 @@ db.sqlite3-journal
 # Django sensitive files & media
 local_settings.py
 .env
+.env.production
 .venv
 media/
 staticfiles/

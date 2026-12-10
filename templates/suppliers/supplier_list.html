@@ -1,16 +1,19 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Suppliers</h1>
-<div style="margin-bottom: 1rem;">
-    <a href="{% url 'suppliers:create' %}">+ Add New Supplier</a>
+<div class="page-header">
+    <div><h1>Suppliers</h1><p>Maintain vendors and supplier contacts</p></div>
+    <a class="button" href="{% url 'suppliers:create' %}">+ Add supplier</a>
 </div>
 
-<form method="get" style="margin-bottom: 1rem;">
-    <input type="text" name="search" placeholder="Search by name, contact, phone or email" value="{{ request.GET.search|default:'' }}">
-    <button type="submit">Search</button>
-</form>
+<div class="toolbar">
+    <form method="get" class="form-plain">
+        <input type="text" name="search" placeholder="Search name, contact, phone or email" value="{{ request.GET.search|default:'' }}">
+        <button type="submit" class="button-secondary">Search</button>
+    </form>
+</div>
 
+<div class="table-card">
 <table>
     <thead>
         <tr><th>Name</th><th>Contact Person</th><th>Phone</th><th>Email</th><th>Status</th><th>Actions</th></tr>
@@ -33,6 +36,7 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 
 <div class="pagination">
     {% if page_obj.has_previous %}

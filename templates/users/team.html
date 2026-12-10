@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Team · Retail ERP{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Team</h1>
+        <p>{{ member_count }} of {{ seat_count }} purchased seats in use.</p>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <section class="table-card">
+        <table>
+            <thead>
+                <tr><th>Username</th><th>Email</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr>
+                    <td>{{ member.user.username }}</td>
+                    <td>{{ member.user.email|default:"—" }}</td>
+                    <td>{{ member.get_role_display }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>Add team member</h2>
+        {% if member_count < seat_count %}
+        <form method="post" class="form-plain">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Add user</button>
+        </form>
+        {% else %}
+        <p>All purchased seats are in use. Seat changes are available at renewal.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
